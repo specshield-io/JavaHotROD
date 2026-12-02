@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+env:
+  SPECSHIELD_VERSION: 3.5.5
+
+jobs:
+  # Compiles and runs the unit tests. On its own it can't tell a safe change
+  # from one that breaks a caller — that's what the two jobs below are for.
+  build:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - run: mvn -B verify
+
+  # Did this branch change a service's OpenAPI contract in a way that breaks
+  # its callers? Compares each spec with the commit the branch started from.
+  contract-gate:
+    name: Contract gate (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [customer, driver, route, frontend]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npx -y specshield@${SPECSHIELD_VERSION} gate ${{ matrix.service }}/openapi.yaml
+
+  # Does each running service still do what its contract says? Catches code
+  # that drifts from an unchanged spec, which the gate above cannot see.
+  conformance:
+    name: Provider conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: mvn -B -q package -DskipTests
+      - run: docker compose up -d --build
+      - name: Wait for the services
+        run: |
+          for url in localhost:8081/customers/123 localhost:8082/drivers/nearest/1,1 \
+                     localhost:8083/routes/1,1/2,2 localhost:8080/dispatch/123; do
+            for i in $(seq 1 60); do curl -sf -o /dev/null "$url" && break; sleep 1; done
+          done
+      - name: Check each service against its spec
+        run: |
+          status=0
+          for pair in customer:8081 driver:8082 route:8083 frontend:8080; do
+            service=${pair%%:*}; port=${pair##*:}
+            npx -y specshield@${SPECSHIELD_VERSION} bdct verify-provider \
+              --spec "$service/openapi.yaml" --base-url "http://localhost:$port" || status=1
+          done
+          exit $status
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down

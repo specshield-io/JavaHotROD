@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info:
+  title: Customer service
+  version: 1.0.0
+  description: Looks up a customer and the point they want to be picked up from.
+servers:
+  - url: http://localhost:8081
+paths:
+  /customers/{customerId}:
+    get:
+      operationId: getCustomer
+      summary: Get a customer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "123"
+      responses:
+        "200":
+          description: The customer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        "404":
+          description: No customer has this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Customer:
+      type: object
+      required: [id, name, location]
+      properties:
+        id:
+          type: string
+          example: "123"
+        name:
+          type: string
+          example: Northside Bakery
+        location:
+          type: string
+          description: Pickup point as "x,y" coordinates on the city map.
+          pattern: '^\d+,\d+$'
+          example: "577,322"
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

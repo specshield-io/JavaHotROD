@@ -1,0 +1,23 @@
+# mvn package && docker compose up --build
+# Host ports can be moved if one is taken, e.g. FRONTEND_PORT=8090 docker compose up
+services:
+  customer:
+    build: { context: ., args: { SERVICE: customer } }
+    ports: ["${CUSTOMER_PORT:-8081}:8081"]
+
+  driver:
+    build: { context: ., args: { SERVICE: driver } }
+    ports: ["${DRIVER_PORT:-8082}:8082"]
+
+  route:
+    build: { context: ., args: { SERVICE: route } }
+    ports: ["${ROUTE_PORT:-8083}:8083"]
+
+  frontend:
+    build: { context: ., args: { SERVICE: frontend } }
+    ports: ["${FRONTEND_PORT:-8080}:8080"]
+    environment:
+      CUSTOMER_URL: http://customer:8081
+      DRIVER_URL: http://driver:8082
+      ROUTE_URL: http://route:8083
+    depends_on: [customer, driver, route]

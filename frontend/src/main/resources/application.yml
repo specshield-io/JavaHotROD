@@ -1,0 +1,9 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: frontend
+hotrod:
+  customer-url: ${CUSTOMER_URL:http://localhost:8081}
+  driver-url: ${DRIVER_URL:http://localhost:8082}
+  route-url: ${ROUTE_URL:http://localhost:8083}

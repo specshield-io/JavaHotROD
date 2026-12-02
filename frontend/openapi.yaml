@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: Frontend (dispatch)
+  version: 1.0.0
+  description: >
+    Dispatches the fastest nearby driver to a customer. Calls the customer,
+    driver and route services.
+servers:
+  - url: http://localhost:8080
+paths:
+  /dispatch/{customerId}:
+    get:
+      operationId: dispatchDriver
+      summary: Dispatch a driver to a customer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "123"
+      responses:
+        "200":
+          description: The driver dispatched and how long they will take
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dispatch'
+        "404":
+          description: No customer has this id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        "502":
+          description: A dependency failed or answered with something unusable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Dispatch:
+      type: object
+      required: [customerId, driverId, driverLocation, etaSeconds]
+      properties:
+        customerId:
+          type: string
+          example: "123"
+        driverId:
+          type: string
+          example: HR-0042
+        driverLocation:
+          type: string
+          pattern: '^\d+,\d+$'
+          example: "560,301"
+        etaSeconds:
+          type: integer
+          minimum: 0
+          example: 136
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

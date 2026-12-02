@@ -1,0 +1,57 @@
+openapi: 3.0.3
+info:
+  title: Driver service
+  version: 1.0.0
+  description: Finds the available drivers closest to a point on the city map.
+servers:
+  - url: http://localhost:8082
+paths:
+  /drivers/nearest/{location}:
+    get:
+      operationId: findNearestDrivers
+      summary: Drivers near a point
+      parameters:
+        - name: location
+          in: path
+          required: true
+          description: Point as "x,y" coordinates on the city map.
+          schema:
+            type: string
+            pattern: '^\d+,\d+$'
+          example: "577,322"
+      responses:
+        "200":
+          description: Up to five nearby drivers
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 5
+                items:
+                  $ref: '#/components/schemas/Driver'
+        "400":
+          description: The location is not "x,y"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Driver:
+      type: object
+      required: [driverId, location]
+      properties:
+        driverId:
+          type: string
+          example: HR-0042
+        location:
+          type: string
+          description: Where the driver is now, as "x,y".
+          pattern: '^\d+,\d+$'
+          example: "560,301"
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

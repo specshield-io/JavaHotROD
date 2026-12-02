@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: Route service
+  version: 1.0.0
+  description: Estimates how long a drive between two points on the city map takes.
+servers:
+  - url: http://localhost:8083
+paths:
+  /routes/{pickup}/{dropoff}:
+    get:
+      operationId: getRoute
+      summary: Drive time between two points
+      parameters:
+        - name: pickup
+          in: path
+          required: true
+          description: Start point as "x,y".
+          schema:
+            type: string
+            pattern: '^\d+,\d+$'
+          example: "560,301"
+        - name: dropoff
+          in: path
+          required: true
+          description: End point as "x,y".
+          schema:
+            type: string
+            pattern: '^\d+,\d+$'
+          example: "577,322"
+      responses:
+        "200":
+          description: The estimated drive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+        "400":
+          description: A point is not "x,y"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Route:
+      type: object
+      required: [pickup, dropoff, etaSeconds]
+      properties:
+        pickup:
+          type: string
+          example: "560,301"
+        dropoff:
+          type: string
+          example: "577,322"
+        etaSeconds:
+          type: integer
+          minimum: 0
+          example: 136
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
