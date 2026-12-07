@@ -1,5 +1,6 @@
 package demo.hotrod.customer;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +13,8 @@ import java.util.Map;
 @RestController
 public class CustomerController {
 
-    public record Customer(String id, String name, String pickupPoint) {}
+    // The JSON field stays "location": customer/openapi.yaml is the contract.
+    public record Customer(String id, String name, @JsonProperty("location") String pickupPoint) {}
 
     public record ApiError(String error) {}
 
