@@ -34,7 +34,7 @@ components:
   schemas:
     Customer:
       type: object
-      required: [id, name, location]
+      required: [id, name, pickupPoint, location]
       properties:
         id:
           type: string
@@ -42,9 +42,15 @@ components:
         name:
           type: string
           example: Northside Bakery
-        location:
+        pickupPoint:
           type: string
           description: Pickup point as "x,y" coordinates on the city map.
+          pattern: '^\d+,\d+$'
+          example: "577,322"
+        location:
+          type: string
+          deprecated: true
+          description: Deprecated alias of pickupPoint; always has the same value. Use pickupPoint instead.
           pattern: '^\d+,\d+$'
           example: "577,322"
     Error:
