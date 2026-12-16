@@ -34,7 +34,7 @@ components:
   schemas:
     Customer:
       type: object
-      required: [id, name, location]
+      required: [id, name, pickupPoint]
       properties:
         id:
           type: string
@@ -42,7 +42,7 @@ components:
         name:
           type: string
           example: Northside Bakery
-        location:
+        pickupPoint:
           type: string
           description: Pickup point as "x,y" coordinates on the city map.
           pattern: '^\d+,\d+$'
