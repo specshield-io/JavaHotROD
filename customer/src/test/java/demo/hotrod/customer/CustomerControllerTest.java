@@ -20,7 +20,7 @@ class CustomerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("123"))
                 .andExpect(jsonPath("$.name").value("Northside Bakery"))
-                .andExpect(jsonPath("$.location").value("577,322"));
+                .andExpect(jsonPath("$.pickupPoint").value("577,322"));
     }
 
     @Test
