@@ -12,7 +12,7 @@ import java.util.Map;
 @RestController
 public class CustomerController {
 
-    public record Customer(String id, String name, String location) {}
+    public record Customer(String id, String name, String pickupPoint) {}
 
     public record ApiError(String error) {}
 
