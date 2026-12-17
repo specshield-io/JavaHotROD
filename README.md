@@ -109,15 +109,20 @@ Each change was pushed twice, once without validation and once with it.
 | Rename `location` to `pickupPoint` in the customer contract | [#1](https://github.com/specshield-io/JavaHotROD/pull/1) fails, [score 0 < 70](https://github.com/specshield-io/JavaHotROD/actions/runs/49893174368/job/153786720201) | [#2](https://github.com/specshield-io/JavaHotROD/pull/2) passes, [score 80 ≥ 70](https://github.com/specshield-io/JavaHotROD/actions/runs/49901478756/job/153789425679) |
 | Rename `Customer.location` in Java only (silent drift) | [#3](https://github.com/specshield-io/JavaHotROD/pull/3) fails, [score 0 < 70](https://github.com/specshield-io/JavaHotROD/actions/runs/49893206072/job/153786756642) | [#4](https://github.com/specshield-io/JavaHotROD/pull/4) passes, [score 100 ≥ 70](https://github.com/specshield-io/JavaHotROD/actions/runs/49901756119/job/153790428510) |
 
+![The pull request list: #1 and #3 fail their checks, #2 and #4 pass all seven](docs/grader-demo/pr-list.png)
+
 The unvalidated pushes are still caught, but only after the push: CI's
 `Contract gate (customer)` fails on #1 and `Provider conformance` fails on #3.
-The validated sessions hit the same failures before they pushed, fixed them,
-and re-ran every check on the final commit:
+The validated sessions hit the same failures before they pushed and fixed
+them:
 
 - **#2:** the contract gate blocked the rename, so the agent kept `location` as
   a deprecated alias of `pickupPoint`.
 - **#4:** provider conformance showed the running service no longer matched its
   unchanged spec, so the agent kept the JSON field named `location`.
+
+Both fixes passed Maven and the contract gate before push. #4 also reran
+provider conformance.
 
 ![PR #1 next to PR #2: an edit, commit and push, against a session whose contract gate blocks the rename before it pushes a backward-compatible fix](docs/grader-demo/pr1-vs-pr2.png)
 
